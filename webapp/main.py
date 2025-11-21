@@ -1,5 +1,6 @@
 import os
 import base64
+from hashlib import sha256
 from typing import Union
 from os.path import dirname, abspath, join
 from fastapi import FastAPI
@@ -35,3 +36,22 @@ def generate(body: Body):
     """
     string = base64.b64encode(os.urandom(64))[:body.length].decode('utf-8')
     return {'token': string}
+
+# Create a FastAPI endpoint that accepts a POST request with a JSON body containing a single field called "text" and returns a checksum of the text
+
+
+
+class TextBody(BaseModel):
+    text: str
+
+@app.post('/checksum')
+def checksum(body: TextBody):
+    """
+    Calculate a SHA-256 checksum of the provided text. Example POST request body:
+
+    {
+        "text": "example text"
+    }
+    """
+    checksum_value = sha256(body.text.encode('utf-8')).hexdigest()
+    return {'checksum': checksum_value}
